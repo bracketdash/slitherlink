@@ -41,7 +41,7 @@
       <div class="ps-container ps-panes">
         <div class="ps-pane">
           <p class="ps-lead">Tap a square and give it its clue, then solve for the loop.</p>
-          <div class="board" id="board" aria-label="Slitherlink board">
+          <div class="board" id="board" role="group" aria-label="Slitherlink board">
             <svg class="loop" id="loop" aria-hidden="true"></svg>
           </div>
           <div class="ps-status-bar" id="bar"></div>
@@ -49,7 +49,7 @@
           <p class="ps-hint note" id="note" hidden></p>
         </div>
         <div class="ps-pane ps-pane--middle">
-          <div class="ps-keys pad" id="pad" aria-label="Clues"></div>
+          <div class="ps-keys pad" id="pad" role="group" aria-label="Clues"></div>
           <button type="button" class="ps-btn--primary ps-btn--block" id="solve">Solve</button>
           <p class="ps-hint legend">Or fill in a <button type="button" class="ps-btn--link" id="random">random puzzle</button>.</p>
           <div class="ps-segmented ps-segmented--block sizes" id="sizes" role="radiogroup" aria-label="Board size">
