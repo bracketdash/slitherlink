@@ -103,13 +103,6 @@
   margin-top: var(--ps-space-5);
 }
 
-.tools {
-  display: flex;
-  gap: var(--ps-space-2);
-  justify-content: center;
-  margin: var(--ps-space-4) 0 var(--ps-space-2);
-}
-
 /* Larger screens: the pad starts at the top of its pane, beside the board. */
 @media (min-width: 960px) {
   .ps-pane > .pad { margin-top: 0; }
