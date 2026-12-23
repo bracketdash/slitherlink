@@ -9,7 +9,7 @@ Slitherlink (also called Loop the Loop or Fences) is a grid of dots with numbers
 5. Or tap *Show one line* for just the next line of the loop, in green, and how it can be worked out from the ones shown so far.
 6. Or fill in a random puzzle, one with exactly one answer.
 
-Undo goes back a step, Clear empties the board, and the puzzle is saved in your browser. Changing size keeps the clues that still fit.
+Undo goes back a step, whether that was Solve, one more line shown or a change to the puzzle, Clear empties the board, and the puzzle is saved in your browser. Changing size keeps the clues that still fit.
 
 ## How it works
 
