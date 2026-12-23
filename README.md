@@ -6,7 +6,8 @@ Slitherlink (also called Loop the Loop or Fences) is a grid of dots with numbers
 2. Pick the board size: 5 × 5, 7 × 7 or 10 × 10.
 3. Tap a square, then its clue from 0 to 3 (× takes it away). On a keyboard, the arrow keys move and the digits give clues; Backspace, Delete or . clears.
 4. Tap Solve to draw the loop. If no loop fits, the bar turns red. If more than one does, it shows one and says so.
-5. Or fill in a random puzzle, one with exactly one answer.
+5. Or tap *Show one line* for just the next line of the loop, in green, and how it can be worked out from the ones shown so far.
+6. Or fill in a random puzzle, one with exactly one answer.
 
 Undo goes back a step, Clear empties the board, and the puzzle is saved in your browser. Changing size keeps the clues that still fit.
 
@@ -20,8 +21,10 @@ A board with only a few clues can have more loops to rule out than any search co
 
 The random puzzles were made by drawing a random loop, writing in every clue, then taking clues away in a random order for as long as the answer stayed the only one.
 
+Showing one step at a time uses plainer rules than the solver, the kind you'd use by hand, and picks the first step they settle. When they settle nothing, it takes the likeliest place to look from the full answer and says that one is harder to see.
+
 ## Built with
 
 [Playset](https://bracketdash.github.io/playset/) draws the page: its stylesheet, the help window and the light / dark / system switch. Its utils plugin saves the puzzle with its undo history, moves between squares with the arrow keys, finds each square's row and column, and picks the random puzzles. All of it loads from jsDelivr, so the folder is just the page, `app.js` (the page's code), `solver.js` (the rules and the solver), `puzzles.js` (the random puzzles) and `styles.css`. Open `index.html` straight from disk, or see it live.
 
-Tests: `npm install`, then `npm test`. `tests/solver.test.js` checks the rules, and the solver against a plain search that tries every set of squares a loop could go around (on 3 × 3 and 4 × 4 boards with no answer, one, or several), that each random puzzle has exactly one answer and solves quickly, and that the time limit holds.
+Tests: `npm install`, then `npm test`. `tests/solver.test.js` checks the rules, and the solver against a plain search that tries every set of squares a loop could go around (on 3 × 3 and 4 × 4 boards with no answer, one, or several), that each random puzzle has exactly one answer and solves quickly, and that the time limit holds. It also shows every puzzle a step at a time to the end, and checks that a step which gives a reason holds in every answer that fits what's shown, on puzzles with several answers.

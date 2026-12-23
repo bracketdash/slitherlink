@@ -271,7 +271,73 @@
     return solveAll(size, cells, 1)[0] || null;
   }
 
-  const api = { shape, check, solve, solveAll, SIZES: [5, 7, 10] };
+  /**
+   * The next line of the loop to show someone solving a step at a time:
+   * { line, why }, or null when all are shown. `shown` and `answer` are lists of
+   * line numbers. It picks one the clues and dots settle from there, the
+   * soonest found first, and `why` says how; if there's none, one that carries
+   * on from what's shown, and `why` is empty.
+   */
+  function next(size, cells, shown, answer) {
+    const s = shape(size), ON = 1, OFF = 2;
+    const where = (i) => `The ${cells[i]} at row ${Math.floor(i / size) + 1}, column ${(i % size) + 1}`;
+
+    /** One pass over the clues and dots. Returns false if a rule is broken, or the lines it settled as [line, on or off, why]. */
+    function pass(g) {
+      const out = [];
+      const tell = (lines, v, why) => { for (const k of lines) if (!g[k]) { g[k] = v; out.push([k, v, why]); } };
+      const split = (lines) => [lines.filter((k) => g[k] === ON).length, lines.filter((k) => !g[k])];
+      for (let i = 0; i < cells.length; i++) {
+        if (cells[i] < 0) continue;
+        const [on, open] = split(s.sides[i]);
+        if (on > cells[i] || on + open.length < cells[i]) return false;
+        if (on === cells[i]) tell(open, OFF, "");
+        else if (on + open.length === cells[i]) tell(open, ON, `${where(i)} needs it.`);
+      }
+      for (const lines of s.at) {
+        const [on, open] = split(lines);
+        if (on > 2 || (on === 1 && !open.length)) return false;
+        if (on === 2 || (!on && open.length === 1)) tell(open, OFF, "");
+        else if (on === 1 && open.length === 1) tell(open, ON, "The loop has nowhere else to go from there.");
+      }
+      return out;
+    }
+
+    const g = new Uint8Array(s.lines);
+    for (const k of shown) g[k] = ON;
+    // A line that would close the loop too soon is out.
+    const up = s.at.map((_, x) => x);
+    const top = (x) => { while (up[x] !== x) x = up[x]; return x; };
+    for (const k of shown) up[top(s.ends[k][0])] = top(s.ends[k][1]);
+    for (let k = 0; k < s.lines; k++) {
+      if (!g[k] && top(s.ends[k][0]) === top(s.ends[k][1]) && !check(size, cells, [...shown, k])) g[k] = OFF;
+    }
+    const touches = (k) => s.ends[k].some((d) => s.at[d].some((j) => g[j] === ON));
+    for (;;) {
+      const got = pass(g);
+      if (got === false) break;
+      const found = got.find(([, v]) => v === ON);
+      if (found) return { line: found[0], why: found[2] };
+      if (got.length) continue;
+      // Suppose a line is in, or out: if that soon breaks a rule, it's the other way.
+      const wrong = (k, v) => {
+        const t = g.slice();
+        t[k] = v;
+        for (let more = true; more;) { const r = pass(t); if (r === false) return true; more = r.length > 0; }
+        return false;
+      };
+      const open = [...g.keys()].filter((k) => !g[k]).sort((a, b) => touches(b) - touches(a));
+      const on = open.find((k) => wrong(k, OFF));
+      if (on !== undefined) return { line: on, why: "Leaving it out soon breaks a rule." };
+      const off = open.filter((k) => wrong(k, ON));
+      if (!off.length) break;
+      for (const k of off) g[k] = OFF;
+    }
+    const left = answer.filter((k) => !shown.includes(k));
+    return left.length ? { line: left.find(touches) ?? left[0], why: "" } : null;
+  }
+
+  const api = { shape, check, solve, solveAll, next, SIZES: [5, 7, 10] };
   root.SlitherlinkSolver = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);
