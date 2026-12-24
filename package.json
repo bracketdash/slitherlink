@@ -3,7 +3,8 @@
   "private": true,
   "description": "Type in the clues of a Slitherlink puzzle and see the one loop that fits them.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "stamp": "node tools/stamp.js"
   },
   "devDependencies": {
     "playset": "^1.1.2"
