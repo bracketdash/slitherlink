@@ -27,6 +27,8 @@
 
   let state = normalize(null);
   let history = Playset.store.history(HISTORY_LIMIT);
+  let again = false;   // Auto goes on to another puzzle
+  let noteHeight = 0;   // the most the words have needed while Auto works
   let selected = 0;   // the square the pad types into
   let answer = null;  // the loop's lines, once solved
   let pending = 0;    // so an answer for a board since changed is never shown
@@ -35,11 +37,12 @@
     const saved = Playset.store.read(STORAGE_KEY);
     if (!saved || typeof saved !== "object") return;
     state = normalize(saved.state);
+    again = saved.again === true;
     history = Playset.store.history(HISTORY_LIMIT, saved.history, normalize);
   }
 
   function save() {
-    Playset.store.write(STORAGE_KEY, { state, history: history.list }, { shrink: () => history.halve() });
+    Playset.store.write(STORAGE_KEY, { state, again, history: history.list }, { shrink: () => history.halve() });
   }
 
   /** Take back any answer, and any solve still running. */
@@ -52,6 +55,12 @@
 
   /** Replace the board, keeping the old one for Undo. */
   function change(next) {
+    auto.stop();
+    replace(next);
+  }
+
+  /** The same, for Auto's own new puzzles. */
+  function replace(next) {
     history.push(state);
     state = normalize({ ...next, solved: false, shown: null });
     if (selected >= state.cells.length) selected = 0;
@@ -128,9 +137,12 @@
   /** The bar: "" (waiting), "is-busy", "is-done" or "is-error", and any words to go with it. */
   function show(how, words) {
     bar.className = "ps-status-bar" + (how ? " " + how : "");
-    note.hidden = !words;
+    note.hidden = !words && !auto.on; // (it keeps its place while Auto works, so the buttons below stay put)
     note.textContent = words || "";
-    said.textContent = how === "is-done" ? `Solved. ${words || ""}`.trim() : how === "is-error" ? words || "No loop fits these clues." : words || "";
+    note.style.minHeight = "";
+    if (auto.on) note.style.minHeight = `${(noteHeight = Math.max(noteHeight, note.offsetHeight))}px`;
+    else noteHeight = 0;
+    said.textContent = auto.on && !how ? "" : how === "is-done" ? `Solved. ${words || ""}`.trim() : how === "is-error" ? words || "No loop fits these clues." : words || "";
   }
 
   let several = false; // whether the answer found is one of several
@@ -208,6 +220,36 @@
     '<button type="button" class="ps-key" data-v="-1" aria-label="Erase"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">' +
     '<path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg></button>');
 
+  /* ---------- playing by itself ---------- */
+
+  const auto = Playset.autoplay($("auto"), {
+    rate: () => window.AnimationSpeed?.rate() ?? 1,
+    step() {
+      if (bar.classList.contains("is-busy")) return 60;
+      if (bar.classList.contains("is-error")) return undefined; // the words say what's wrong
+      if (answer && !state.shown) return undefined;
+      solve(true);
+      if (bar.classList.contains("is-busy")) return 60;
+      return state.solved ? undefined : Math.max(130, 460 - 33 * state.size);
+    },
+    again: () => again && state.solved,
+    restart: random,
+    pause: 3000,
+    onChange(on) {
+      // With nothing to solve, or with it solved already, start on a new one.
+      if (on && ($("solve").disabled || (answer && !state.shown))) random();
+      if (!on) update();
+    },
+  });
+
+  /** Change to another puzzle; Auto, if it's on, carries on with it. */
+  function renew(change) {
+    const on = auto.on;
+    auto.stop();
+    change();
+    if (on) auto.start();
+  }
+
   /* ---------- events ---------- */
 
   boardEl.addEventListener("click", (e) => {
@@ -222,13 +264,14 @@
     if (k) put(selected, +k.dataset.v);
   });
 
-  $("solve").addEventListener("click", () => solve());
-  $("step").addEventListener("click", () => solve(true));
+  $("solve").addEventListener("click", () => { auto.stop(); solve(); });
+  $("step").addEventListener("click", () => { auto.stop(); solve(true); });
 
   sizesEl.addEventListener("click", (e) => {
     const b = e.target.closest("[data-size]");
     const n = b && +b.dataset.size;
     if (!n || n === state.size) return;
+    const on = auto.on;
     // Clues that still fit on the new board stay where they were.
     const cells = new Array(n * n).fill(-1);
     state.cells.forEach((v, i) => {
@@ -236,6 +279,7 @@
       if (v >= 0 && r < n && c < n) cells[r * n + c] = v;
     });
     change({ size: n, cells });
+    if (on) { random(); auto.start(); }
   });
 
   /** Is this the same puzzle, whatever is shown of its answer? */
@@ -249,6 +293,7 @@
 
   $("undo").addEventListener("click", () => {
     if (!history.canUndo()) return;
+    auto.stop();
     const was = state;
     state = normalize(history.undo());
     if (selected >= state.cells.length) selected = 0;
@@ -265,11 +310,13 @@
   $("clear").addEventListener("click", () => change({ ...state, cells: new Array(state.size * state.size).fill(-1) }));
 
   let lastPuzzle = null;
-  $("random").addEventListener("click", () => {
+  function random() {
     const text = Playset.random.another(SlitherlinkPuzzles[state.size], lastPuzzle);
     lastPuzzle = text;
-    change({ ...state, cells: [...text].map((x) => (x === "." ? -1 : +x)) });
-  });
+    replace({ ...state, cells: [...text].map((x) => (x === "." ? -1 : +x)) });
+  }
+  $("random").addEventListener("click", () => renew(random));
+  $("again").addEventListener("change", (e) => { again = e.target.checked; save(); });
 
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
@@ -286,6 +333,7 @@
   });
 
   load();
+  $("again").checked = again;
   draw();
   showAgain();
 })();
