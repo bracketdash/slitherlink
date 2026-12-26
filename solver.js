@@ -1,4 +1,4 @@
-/* Slitherlink Solver: the rules and the solver, with no page code, so the tests can load it.
+/* Slitherlink: the rules and the solver, with no page code, so the tests can load it.
 
    A board is `size` squares across and down, numbered row by row from the top
    left. `cells` holds -1 for a square with no clue, or 0 to 3: how many of its
