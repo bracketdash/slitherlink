@@ -1,4 +1,4 @@
-// Slitherlink Solver checks. Run with: npm test, or node tests/solver.test.js
+// Slitherlink checks. Run with: npm test, or node tests/solver.test.js
 // The solver is checked against the rules, and against a plain search written
 // here from scratch: a single loop is the edge of some set of squares, so on a
 // small board it tries every set of squares and keeps the ones whose edge is

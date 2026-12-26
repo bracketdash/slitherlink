@@ -1,7 +1,7 @@
 {
   "name": "slitherlink",
   "private": true,
-  "description": "Type in the clues of a Slitherlink puzzle and see the one loop that fits them.",
+  "description": "Play Slitherlink with or without hints, or put in a puzzle's clues to see the one loop that fits them.",
   "scripts": {
     "test": "node --test",
     "stamp": "node tools/stamp.js"

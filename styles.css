@@ -1,4 +1,4 @@
-/* Slitherlink Solver: only what's particular to this app.
+/* Slitherlink: only what's particular to this app.
    The frame and colors come from Playset (playset.css). */
 
 /* The board: a soft tray of squares, with a dot at every corner and the loop on the lines between. */
@@ -84,23 +84,7 @@
   min-height: 2lh;
 }
 
-/* Solve, a step at a time, and Auto, side by side. */
-.go {
-  display: grid;
-  gap: var(--ps-space-2);
-  grid-template-columns: 1fr auto 1fr;
-}
-
-.go > button {
-  padding-inline: 8px;
-  white-space: nowrap;
-}
-
 /* The pad: 0 to 3 and erase. */
-.pad {
-  --ps-keys-cols: 5;
-  margin: var(--ps-space-4) auto 0;
-}
 
 .pad .ps-key {
   font-size: var(--ps-text-xl);
@@ -116,22 +100,51 @@
   margin-top: var(--ps-space-4);
 }
 
-.legend {
-  margin: var(--ps-space-3) 0 0;
-  text-align: center;
-}
-
 .sizes {
   margin-top: var(--ps-space-5);
 }
 
 /* Larger screens: the pad starts at the top of its pane, beside the board. */
-@media (min-width: 960px) {
-  .ps-pane > .pad { margin-top: 0; }
+
+/* ---------- playing ---------- */
+
+/* Your lines in ink, the solver's in the accent. */
+.loop .lines line { stroke: var(--ps-ink); }
+.loop .lines line.is-found { stroke: var(--ps-accent); }
+.loop .lines line.is-new { stroke-width: 6px; }
+.loop .cross { fill: none; stroke: var(--ps-muted); stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.loop .dots .is-error { fill: var(--ps-danger); }
+.board.is-playing .sq { cursor: pointer; }
+.board.is-playing .sq.is-selected:not(:focus-visible) { background: none; box-shadow: none; }
+.sq.is-full { color: var(--ps-muted); font-weight: var(--ps-weight-medium); }
+.sq.is-error { color: var(--ps-danger); }
+
+/* The second pane: what a tap does, the pad, the moves, then the hints. */
+.panel-hint { margin: var(--ps-space-3) 0; text-align: center; }
+.pad { margin: 0 auto var(--ps-space-3); }
+.pad .ps-key svg { display: block; margin: 0 auto; }
+.moves { margin: 0 0 var(--ps-space-3); }
+
+.go {
+  display: flex;
+  gap: var(--ps-space-2);
+  margin-bottom: var(--ps-space-4);
 }
 
-.sizes + .ps-options {
-  margin-top: var(--ps-space-3);
+.go > button {
+  flex: 1 1 auto;
+  padding-inline: 8px;
+  white-space: nowrap;
+}
+
+.sizes { margin-top: var(--ps-space-3); }
+.ps-pane .ps-options { margin-top: var(--ps-space-3); }
+
+/* These set a display of their own, which would beat the hidden attribute. */
+[data-for][hidden], .go > button[hidden], .sums[hidden] { display: none; }
+
+@media (min-width: 960px) {
+  .panel-hint { margin-top: 0; }
 }
 
 @media (max-width: 350px) {
